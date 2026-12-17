@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP · Pedido de Venda | Case Study | Gabrielle Rosa</title>
+<meta name="description" content="Case de UX para ERP: redesenho da tela de pedido de venda de um ERP desktop para distribuidoras, com diagnóstico, fluxo, UX writing, mini guia de componentes e handoff viável em Delphi.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400..900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../case.css">
+<link rel="icon" href="../../images/LOOOGO.png">
+<style>
+  .case-note { margin-top: 18px; font-size: 14px !important; color: var(--text-dim); border-left: 3px solid var(--gold); padding: 6px 0 6px 14px; }
+  .case-note strong { color: var(--gold) !important; }
+
+  /* fluxo antes x depois */
+  .flow-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+  .flow-col { background: var(--panel-solid); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+  .flow-col.after { border-color: var(--cyan); box-shadow: 0 0 30px -14px #22e5ff88; }
+  .flow-col h3 { font-size: 15px; margin-bottom: 4px; }
+  .flow-col.before h3 { color: var(--pink); }
+  .flow-col.after h3 { color: var(--cyan); }
+  .flow-kpi { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+  .flow-col ol { list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; }
+  .flow-col li { counter-increment: step; display: flex; gap: 10px; font-size: 15px; color: var(--text-dim); line-height: 1.35; }
+  .flow-col li::before { content: counter(step); flex: 0 0 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; background: #ffffff10; color: var(--text); }
+  .flow-col li.bad { color: #ffb3c9; }
+  .flow-col li.bad::before { background: var(--pink); color: #08070f; }
+  .flow-col li.good::before { background: var(--cyan); color: #08070f; }
+  .flow-col kbd, .msg kbd, .case-section kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); background: #08070f; color: var(--text); }
+
+  /* mensagens */
+  .msg-list { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+  .msg-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+  .msg { border-radius: 12px; padding: 16px 18px; font-size: 15px; line-height: 1.45; }
+  .msg small { display: block; font-family: var(--font-pixel); font-size: 8px; margin-bottom: 10px; letter-spacing: .5px; }
+  .msg-before { background: #ff3b9a12; border: 1px solid #ff3b9a55; color: #ffc2d8; font-family: var(--font-mono); font-size: 14px; }
+  .msg-before small { color: var(--pink); }
+  .msg-after { background: #22e5ff0f; border: 1px solid #22e5ff66; color: var(--text); }
+  .msg-after small { color: var(--cyan); }
+  .msg-after b { color: var(--cyan); }
+  .msg-topic { font-family: var(--font-display); font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: -6px; }
+  .formula { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .formula span { font-family: var(--font-display); font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-solid); }
+  .formula i { color: var(--gold); align-self: center; }
+
+  /* paleta */
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-top: 24px; }
+  .swatch { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--panel-solid); }
+  .swatch div { height: 56px; }
+  .swatch p { font-family: var(--font-mono); font-size: 12px !important; padding: 8px 10px; margin: 0 !important; line-height: 1.35; }
+  .swatch p b { display: block; font-family: var(--font-body); font-size: 14px; color: var(--text); }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 18px; }
+  .rules div { background: var(--panel-solid); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 15px; color: var(--text-dim); }
+  .rules b { color: var(--text); }
+
+  /* sprints */
+  .sprints { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 24px; }
+  .sprint { background: var(--panel-solid); border: 1px solid var(--border); border-radius: 14px; padding: 18px; position: relative; }
+  .sprint .lvl { font-family: var(--font-pixel); font-size: 9px; color: var(--gold); }
+  .sprint h3 { font-size: 15px; margin: 10px 0 6px; color: var(--text); }
+  .sprint p { font-size: 14px !important; margin: 0 !important; }
+  .devops { margin-top: 22px; background: #0c1220; border: 1px solid #2b5797; border-radius: 12px; overflow: hidden; max-width: 760px; }
+  .devops-head { display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: #13203a; font-family: var(--font-mono); font-size: 13px; color: #9cc3ff; }
+  .devops-head span { background: #2b5797; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+  .devops-body { padding: 16px 18px; font-size: 15px; color: var(--text-dim); }
+  .devops-body h4 { font-family: var(--font-display); font-size: 12px; color: #9cc3ff; margin: 14px 0 6px; letter-spacing: .5px; }
+  .devops-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+  /* validação */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 18px; }
+  .metric { background: var(--panel-solid); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .metric i { font-size: 20px; color: var(--cyan); }
+  .metric h3 { font-size: 14px; margin: 8px 0 4px; }
+  .metric p { font-size: 14px !important; margin: 0 !important; }
+
+  @media (max-width: 860px) { .flow-compare, .msg-pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<header class="case-hud">
+  <div class="wrap case-hud-inner">
+    <a href="../../index.html#projetos" class="back-link"><i class="bi bi-arrow-left"></i> Voltar aos projetos</a>
+    <a href="../../index.html" class="case-brand">
+      <img src="../../images/LOOOGO.png" alt="logo">
+      <span>Gabrielle Rosa</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="case-hero">
+    <div class="wrap">
+      <p class="case-eyebrow">◆ MISSÃO CONCLUÍDA · B2B ◆</p>
+      <h1>ERP · Pedido de Venda</h1>
+      <p class="case-hero-sub">Redesenho da tela de pedido de venda de um ERP desktop para distribuidoras de produtos médico-hospitalares e odontológicos. Menos campos, menos janelas e mensagens que dizem o que fazer, sem precisar reescrever o sistema.</p>
+      <div class="case-meta">
+        <span class="tag">UX para ERP / B2B</span>
+        <span class="tag">Arquitetura da Informação</span>
+        <span class="tag">UX Writing</span>
+        <span class="tag">Design System</span>
+        <span class="tag">Figma</span>
+        <span class="status status-done"><i class="bi bi-check-circle-fill"></i> Estudo de caso</span>
+      </div>
+      <div class="vs-compare">
+        <div class="vs-col">
+          <span class="vs-label vs-label-before">ANTES</span>
+          <div class="vs-frame"><div class="vs-frame-bar"><span></span><span></span><span></span></div><img src="img/antes.webp" alt="Tela atual de pedido de venda, estilo Windows tradicional, com 24 campos e 18 colunas"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="vs-col">
+          <span class="vs-label vs-label-after">DEPOIS</span>
+          <div class="vs-frame vs-frame-after"><div class="vs-frame-bar"><span></span><span></span><span></span></div><img src="img/depois-1.webp" alt="Tela proposta de pedido de venda com cliente e crédito no topo, linha de lançamento, grid enxuto e resumo lateral"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap case-body">
+
+    <section class="case-section" id="contexto">
+      <div class="case-section-head"><span class="case-num">#01</span><h2>O Contexto</h2></div>
+      <p>ERPs de distribuição costumam ser sistemas Windows feitos em <strong>Delphi</strong>, com módulos de Vendas, Estoque, NF-e, Financeiro e Fiscal. Em muitas empresas desse setor as telas são desenhadas pelos próprios desenvolvedores, pedido a pedido, sem um padrão visual documentado. O resultado é previsível: telas densas, rótulos abreviados e mensagens escritas para o banco de dados, não para quem trabalha.</p>
+      <p>Escolhi a tela de <strong>pedido de venda</strong> porque é onde a empresa ganha dinheiro e onde um erro custa caro: lote errado, validade curta que volta como devolução, pedido travado por crédito só no fim.</p>
+      <div class="case-cards">
+        <div class="case-card"><h3>O desafio</h3><p>Deixar o lançamento mais rápido e com menos erros dentro dos limites de uma tela desktop em Delphi.</p></div>
+        <div class="case-card"><h3>A regra do jogo</h3><p>Nada que só funcione na web. Toda proposta precisa caber em componentes que o time já usa.</p></div>
+        <div class="case-card"><h3>Meu papel</h3><p>Diagnóstico, fluxo, arquitetura da informação, UX writing, mini guia de componentes, protótipo e handoff.</p></div>
+      </div>
+      <p class="case-note"><strong>Projeto autoral e conceitual.</strong> A tela "antes" é uma recriação de um ERP Windows típico. Empresa, clientes, produtos e valores são fictícios.</p>
+    </section>
+
+    <section class="case-section" id="usuario">
+      <div class="case-section-head"><span class="case-num">#02</span><h2>Quem Usa</h2></div>
+      <p>A proto-persona é a <strong>Carla, vendedora de televendas</strong>. Ela lança pedidos com o cliente na linha, usa teclado o dia todo e trabalha num monitor de 1366 × 768. Isso é uma hipótese, montada a partir do tipo de demanda que chega a sistemas assim. Ela precisa ser confirmada com usuários reais (ver #11).</p>
+      <div class="case-cards">
+        <div class="case-card"><h3>O que ela faz</h3><p>Busca o cliente, lança vários itens, confere preço, lote e validade, escolhe pagamento e fecha o pedido.</p></div>
+        <div class="case-card"><h3>O que atrapalha</h3><p>Campos demais, janela extra para ver o lote e crédito escondido numa aba. O problema só aparece quando ela tenta gravar.</p></div>
+        <div class="case-card"><h3>O que ela precisa</h3><p>Fechar rápido, sem tirar a mão do teclado, e saber do problema antes de dizer "tá fechado" para o cliente.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" id="antes">
+      <div class="case-section-head"><span class="case-num">#03</span><h2>A Tela Atual</h2></div>
+      <p>O cabeçalho tem 24 campos com o mesmo peso. O grid tem 18 colunas, metade delas fiscais. A barra de ferramentas mostra 14 botões só com siglas. Ao gravar um pedido acima do limite, a mensagem é esta:</p>
+      <div class="case-gallery">
+        <img src="img/antes.webp" alt="Tela atual completa">
+        <img src="img/antes-erro.webp" alt="Mensagem de erro técnica ao gravar: EDatabaseError, código 1047">
+      </div>
+    </section>
+
+    <section class="case-section" id="diagnostico">
+      <div class="case-section-head"><span class="case-num">#04</span><h2>Diagnóstico</h2></div>
+      <p>Fiz uma <strong>avaliação heurística</strong> (Nielsen) da tarefa "lançar um pedido de 5 itens para um cliente recorrente" e encontrei 8 problemas. Três pesam mais que o resto, porque geram retrabalho e chamados ao suporte:</p>
+      <div class="case-cards">
+        <div class="case-card"><h3>1. Crédito escondido</h3><p>Fica numa aba e num botão. A vendedora descobre o bloqueio no último passo, com o cliente esperando.</p></div>
+        <div class="case-card"><h3>2. Lote fora do fluxo</h3><p>Para escolher o lote é preciso abrir outra janela (F7) e digitar à mão. Validade curta não tem destaque.</p></div>
+        <div class="case-card"><h3>3. Erro técnico</h3><p>"EDatabaseError… Cód. 1047" não diz o que houve nem o que fazer. A saída é ligar para alguém.</p></div>
+      </div>
+      <div class="case-gallery cols-1" style="max-width:100%">
+        <img src="img/diagnostico.webp" alt="Tela atual com 8 áreas marcadas e a lista de problemas e heurísticas">
+      </div>
+    </section>
+
+    <section class="case-section" id="fluxo">
+      <div class="case-section-head"><span class="case-num">#05</span><h2>O Fluxo, Antes e Depois</h2></div>
+      <p>A mesma tarefa nos dois fluxos: 5 itens, um deles com validade curta, para um cliente que não tem crédito suficiente.</p>
+      <div class="flow-compare">
+        <div class="flow-col before">
+          <h3>Antes</h3>
+          <p class="flow-kpi">9 passos · 3 janelas · problema descoberto no fim</p>
+          <ol>
+            <li>Digitar o código do cliente no cabeçalho</li>
+            <li>Conferir condição de pagamento e transportadora em campos abreviados</li>
+            <li>Para cada item, digitar código e quantidade no grid</li>
+            <li class="bad">Abrir a Consulta de Estoque (<kbd>F7</kbd>) para ver os lotes</li>
+            <li class="bad">Decorar lote e validade, fechar a janela e voltar</li>
+            <li>Rolar o grid para a direita e digitar o lote</li>
+            <li class="bad">Lembrar de olhar a aba 7-Crédito (ou não)</li>
+            <li>Gravar</li>
+            <li class="bad">Receber o erro 1047 e ligar para o financeiro</li>
+          </ol>
+        </div>
+        <div class="flow-col after">
+          <h3>Depois</h3>
+          <p class="flow-kpi">5 passos · 1 tela · problema avisado antes</p>
+          <ol>
+            <li class="good"><kbd>F2</kbd> cliente: situação, licença e crédito aparecem na hora</li>
+            <li class="good"><kbd>F3</kbd> produto, lote sugerido por menor validade, quantidade e <kbd>Enter</kbd></li>
+            <li class="good">Validade curta é avisada no próprio item: confirmar ou trocar (<kbd>F5</kbd>)</li>
+            <li class="good">O resumo avisa que o pedido passa do crédito, com o valor que falta</li>
+            <li class="good"><kbd>F10</kbd> finalizar e escolher: aprovação do financeiro, Pix ou ajustar</li>
+          </ol>
+        </div>
+      </div>
+      <p class="case-note">Passos contados no fluxo desenhado. O tempo real de cada fluxo é uma das medidas do teste de usabilidade (#11).</p>
+    </section>
+
+    <section class="case-section" id="depois">
+      <div class="case-section-head"><span class="case-num">#06</span><h2>A Tela Nova</h2></div>
+      <p>Uma tela só, organizada pela ordem em que a vendedora pensa: <strong>quem compra → o que compra → quanto fica</strong>. Cliente e crédito no topo, uma linha para lançar itens, um grid só com o que se decide na venda e o resumo fixo à direita. Tudo pode ser feito pelo teclado, e as teclas de atalho ficam visíveis.</p>
+      <div class="case-gallery cols-1" style="max-width:100%">
+        <img src="img/depois-1.webp" alt="Tela proposta: pedido em edição com aviso de validade e aviso de crédito">
+      </div>
+      <p style="margin-top:20px">O protótipo no Figma responde ao clique e ao teclado: <kbd>F10</kbd> finaliza, <kbd>Enter</kbd> envia para aprovação e <kbd>Esc</kbd> volta.</p>
+      <div class="case-gallery">
+        <img src="img/depois-2.webp" alt="Diálogo de crédito com três opções para seguir">
+        <img src="img/depois-3.webp" alt="Pedido enviado para aprovação do financeiro">
+      </div>
+    </section>
+
+    <section class="case-section" id="handoff">
+      <div class="case-section-head"><span class="case-num">#07</span><h2>Viável em Delphi</h2></div>
+      <p>Uma proposta que só funciona na web não chega à produção num ERP desktop. Por isso cada decisão da tela aponta o componente que já existe no Delphi (VCL/DevExpress): painéis com <code>Align</code>, grid com formatação condicional, barra de status, <code>TAction</code> com atalho. A tela nova é uma <strong>reorganização</strong> da atual, não um sistema novo.</p>
+      <div class="case-gallery cols-1" style="max-width:100%">
+        <img src="img/handoff.webp" alt="Tela proposta com 8 decisões numeradas e o componente Delphi de cada uma">
+      </div>
+      <div class="case-cards">
+        <div class="case-card"><h3>Colunas fiscais</h3><p>CFOP, CST e NCM continuam calculados. Ficam ocultas no grid e aparecem no detalhe fiscal (<kbd>F9</kbd>), onde também entram os novos campos de IBS e CBS.</p></div>
+        <div class="case-card"><h3>Chrome do sistema</h3><p>Barra de título e menu continuam iguais. A mudança fica no formulário, então dá para entregar uma tela por vez.</p></div>
+        <div class="case-card"><h3>Fonte e tamanho</h3><p>Segoe UI do Windows (no Figma, Inter de métricas próximas). Campos e botões com 30 px de altura, área de clique confortável.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" id="mensagens">
+      <div class="case-section-head"><span class="case-num">#08</span><h2>Mensagens Que Dizem o Que Fazer</h2></div>
+      <p>Toda mensagem segue a mesma estrutura. O código técnico não some: ele vai para o rodapé, onde o suporte precisa dele.</p>
+      <div class="formula"><span>O que aconteceu</span><i class="bi bi-plus-lg"></i><span>Por quê</span><i class="bi bi-plus-lg"></i><span>O que fazer agora</span></div>
+      <div class="msg-list">
+        <p class="msg-topic">Crédito ao gravar</p>
+        <div class="msg-pair">
+          <div class="msg msg-before"><small>ANTES</small>Erro ao gravar registro. EDatabaseError: Violação de regra de negócio [CRD_LIM_EXC] - Operação não permitida. (Cód. 1047) <br>[ OK ]</div>
+          <div class="msg msg-after"><small>DEPOIS</small><b>Este pedido passa do limite de crédito do cliente.</b> O total é R$ 2.080,65 e o crédito disponível é R$ 1.800,00. Faltam R$ 280,65. Seu pedido não foi perdido: envie para aprovação do financeiro, mude para Pix ou ajuste os itens.</div>
+        </div>
+        <p class="msg-topic">Validade curta</p>
+        <div class="msg-pair">
+          <div class="msg msg-before"><small>ANTES</small>(nenhum aviso: o lote é aceito e o problema volta como devolução)</div>
+          <div class="msg msg-after"><small>DEPOIS</small><b>Lidocaína 2% (lote A2409-03) vence em 03/2027, daqui a 3 meses.</b> O sistema escolheu o lote de menor validade. Confirme com o cliente ou troque o lote (<kbd>F5</kbd>).</div>
+        </div>
+        <p class="msg-topic">Campo obrigatório</p>
+        <div class="msg-pair">
+          <div class="msg msg-before"><small>ANTES</small>Campo QTDE inválido.</div>
+          <div class="msg msg-after"><small>DEPOIS</small><b>Informe a quantidade</b> (mínimo 1 caixa).</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" id="guia">
+      <div class="case-section-head"><span class="case-num">#09</span><h2>Mini Guia de Componentes</h2></div>
+      <p>Um ponto de partida para o padrão visual que o sistema ainda não tem: tokens de cor como variáveis no Figma e componentes com variantes e auto layout (botão, campo, alerta, badge, tecla de atalho e linha de grid). Cada componente leva na descrição o equivalente em Delphi.</p>
+      <div class="case-gallery cols-1" style="max-width:100%">
+        <img src="img/componentes.webp" alt="Componentes: botões em 4 tipos e 4 estados, campos, alertas, badges e linhas de grid">
+      </div>
+      <div class="rules">
+        <div><b>Cor nunca sozinha.</b> Todo estado tem texto e ícone, para quem não distingue cores.</div>
+        <div><b>Foco visível.</b> Contorno de 2 px em tudo que recebe o teclado.</div>
+        <div><b>Atalho no botão.</b> A tecla aparece no próprio botão: é assim que o atalho é aprendido.</div>
+        <div><b>Números à direita.</b> Quantidade, preço e total alinhados para comparar de relance.</div>
+      </div>
+    </section>
+
+    <section class="case-section" id="entrega">
+      <div class="case-section-head"><span class="case-num">#10</span><h2>Entrega em Ciclos Curtos</h2></div>
+      <p>Para um time só de desenvolvimento, com sprints de cerca de 3 semanas, o redesenho não precisa vir de uma vez. Cada etapa já melhora a vida da vendedora sozinha, e a primeira não mexe no layout:</p>
+      <div class="sprints">
+        <div class="sprint"><span class="lvl">LVL 1</span><h3>Reescrever as mensagens</h3><p>As mensagens de erro que mais aparecem nos chamados de suporte, no padrão do #08.</p></div>
+        <div class="sprint"><span class="lvl">LVL 2</span><h3>Cliente e crédito no topo</h3><p>Painel do cliente com situação, licença e crédito disponível.</p></div>
+        <div class="sprint"><span class="lvl">LVL 3</span><h3>Lote na linha do item</h3><p>Lote sugerido por menor validade (FEFO) e aviso de validade curta no grid.</p></div>
+        <div class="sprint"><span class="lvl">LVL 4</span><h3>Resumo e atalhos</h3><p>Resumo lateral, colunas fiscais no <kbd>F9</kbd> e barra de atalhos.</p></div>
+      </div>
+      <p style="margin-top:22px">Cada etapa vira um card com critérios de aceite, pronto para o quadro do time. Exemplo do LVL 2:</p>
+      <div class="devops">
+        <div class="devops-head"><span>Melhoria</span> Pedido de venda · crédito visível ao escolher o cliente</div>
+        <div class="devops-body">
+          Como vendedora de televendas, quero ver o crédito disponível do cliente assim que o seleciono, para não descobrir o bloqueio só ao gravar.
+          <h4>CRITÉRIOS DE ACEITE</h4>
+          <ul>
+            <li>Ao escolher o cliente (<kbd>F2</kbd>), o painel mostra disponível, limite e % em uso.</li>
+            <li>Se o total passar do disponível, o resumo mostra o aviso com o valor que falta.</li>
+            <li>O aviso não bloqueia a digitação; o bloqueio só acontece ao finalizar.</li>
+            <li>Cores e textos seguem o guia: o estado é escrito, não só colorido.</li>
+          </ul>
+          <h4>ANEXOS</h4>
+          <ul><li>Link do frame no Figma · componentes Alert e Badge · texto final das mensagens</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" id="validacao">
+      <div class="case-section-head"><span class="case-num">#11</span><h2>Como Eu Validaria</h2></div>
+      <p>Este case parte de hipóteses. Antes de ir para a produção, eu validaria a proposta de dois jeitos, comparando sempre com a tela atual:</p>
+      <div class="metrics">
+        <div class="metric"><i class="bi bi-people"></i><h3>Teste com 5 vendedores</h3><p>Moderado, no computador deles, com o protótipo do Figma. Três tarefas: pedido simples, lote com validade curta e cliente sem crédito.</p></div>
+        <div class="metric"><i class="bi bi-stopwatch"></i><h3>O que medir</h3><p>Tempo para fechar o pedido, erros de lote e validade, janelas abertas e a nota de facilidade de cada tarefa (SEQ, de 1 a 7).</p></div>
+        <div class="metric"><i class="bi bi-ticket-detailed"></i><h3>Chamados de suporte</h3><p>Marcar os chamados sobre crédito, lote e mensagens de erro e comparar os 60 dias antes e depois de cada entrega.</p></div>
+        <div class="metric"><i class="bi bi-arrow-repeat"></i><h3>Ajustar e repetir</h3><p>O que o teste mostrar entra no próximo ciclo. A persona e as dores são revistas com o que for observado.</p></div>
+      </div>
+    </section>
+
+    <section class="case-section" id="conclusao">
+      <div class="case-section-head"><span class="case-num">#12</span><h2>Conclusão</h2></div>
+      <p>Num ERP, UX não começa pelo visual. Começa por entender a regra de negócio (crédito, lote, validade, produto controlado) e levar a informação certa para o momento em que a decisão é tomada. O ganho maior deste case vem da ordem das informações e das mensagens, e quase nada depende de tecnologia nova.</p>
+      <p>Próximas telas que eu atacaria com o mesmo método: <strong>faturamento</strong> (novos campos de IBS e CBS e o novo DANFE da Reforma Tributária), <strong>separação de pedidos</strong> (tela usada em pé, com pressa) e o <strong>app de força de vendas</strong>.</p>
+      <div class="case-links">
+        <a href="https://www.figma.com/proto/w8hD72CX8DVGUYgevsH7JU/Case-ERP?node-id=5-18&amp;starting-point-node-id=5%3A18&amp;scaling=scale-down-width&amp;content-scaling=fixed" target="_blank" rel="noopener" class="btn btn-outline"><i class="bi bi-play-circle"></i> Testar o protótipo</a>
+        <a href="https://www.figma.com/design/w8hD72CX8DVGUYgevsH7JU/Case-ERP" target="_blank" rel="noopener" class="btn btn-outline"><i class="bi bi-easel2"></i> Arquivo no Figma</a>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="wrap case-footer-nav">
+    <a href="../../index.html#projetos" class="back-link"><i class="bi bi-arrow-left"></i> Voltar aos projetos</a>
+    <a href="../hiperfoco/index.html" class="btn btn-primary">Próxima missão: HiperFoco <i class="bi bi-arrow-right"></i></a>
+  </div>
+</main>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightbox-close" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script src="../../case.js"></script>
+</body>
+</html>
